@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>访客管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 500;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .nav-tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-size: 14px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            background: #52c41a;
+            color: white;
+        }
+        .btn-warning {
+            background: #faad14;
+            color: white;
+        }
+        .appointment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .appointment-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .appointment-info h4 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .appointment-info p {
+            font-size: 13px;
+            color: #666;
+            margin: 2px 0;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-pending {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        .status-checked_in {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        .status-checked_out {
+            background: #f5f5f5;
+            color: #999;
+        }
+        .qr-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .qr-modal.active {
+            display: flex;
+        }
+        .qr-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 350px;
+        }
+        .qr-content h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .qr-content img {
+            width: 250px;
+            height: 250px;
+            margin-bottom: 20px;
+        }
+        .qr-content p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .qr-content .btn {
+            width: 100%;
+        }
+        .hidden {
+            display: none;
+        }
+        .scan-section {
+            text-align: center;
+            padding: 40px;
+        }
+        .scan-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .scan-result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏢 访客管理系统</h1>
+    </div>
+
+    <div class="container">
+        <!-- 导航标签 -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('booking')">📋 访客预约</button>
+            <button class="nav-tab" onclick="showTab('records')">📊 预约记录</button>
+            <button class="nav-tab" onclick="showTab('checkin')">📱 签到/签出</button>
+        </div>
+
+        <!-- 预约表单 -->
+        <div id="booking" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">新建访客预约</h2>
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label>访客姓名 *</label>
+                        <input type="text" id="visitorName" required placeholder="请输入访客姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>访客电话 *</label>
+                        <input type="tel" id="visitorPhone" required placeholder="请输入访客电话">
+                    </div>
+                    <div class="form-group">
+                        <label>访客单位</label>
+                        <input type="text" id="visitorCompany" placeholder="请输入访客单位（选填）">
+                    </div>
+                    <div class="form-group">
+                        <label>被访人 *</label>
+                        <select id="employeeId" required>
+                            <option value="">请选择被访人</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>来访日期 *</label>
+                        <input type="date" id="visitDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>来访时间</label>
+                        <input type="time" id="visitTime">
+                    </div>
+                    <div class="form-group">
+                        <label>来访事由</label>
+                        <textarea id="purpose" placeholder="请输入来访事由（选填）"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">创建预约</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 预约记录 -->
+        <div id="records" class="tab-content hidden">
+            <div class="card">
+                <h2 class="card-title">预约记录</h2>
+                <div class="form-group">
+                    <select id="filterStatus" onchange="loadAppointments()">
+                        <option value="">全部状态</option>
+                        <option value="pending">待签到</option>
+                        <option value="checked_in">已签到</option>
+                        <option value="checked_out">已签出</option>
+                    </select>
+                </div>
+                <div id="appointmentList" class="appointment-list">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 签到/签出 -->
+        <div id="checkin" class="tab-content hidden">
+            <div class="card">
+                <h2 class="card-title">访客签到 / 签出</h2>
+                <div class="scan-section">
+                    <p style="margin-bottom: 20px; color: #666;">请输入预约二维码或扫描</p>
+                    <input type="text" id="qrInput" class="scan-input" placeholder="输入二维码编号">
+                    <br>
+                    <button class="btn btn-primary" onclick="searchAppointment()">查询预约</button>
+                </div>
+                <div id="scanResult" class="scan-result hidden">
+                    <!-- 动态显示查询结果 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 二维码弹窗 -->
+    <div id="qrModal" class="qr-modal">
+        <div class="qr-content">
+            <h3>预约成功！</h3>
+            <img id="qrImage" src="" alt="二维码">
+            <p>请保存此二维码，访客凭此码签到</p>
+            <button class="btn btn-primary" onclick="closeQrModal()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEmployees();
+            setDefaultDate();
+        });
+
+        // 设置默认日期为今天
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('visitDate').value = today;
+        }
+
+        // 切换标签
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabName).classList.remove('hidden');
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tabName === 'records') {
+                loadAppointments();
+            }
+        }
+
+        // 加载员工列表
+        async function loadEmployees() {
+            try {
+                const res = await fetch(`${API_BASE}/employees`);
+                const { data } = await res.json();
+                const select = document.getElementById('employeeId');
+                data.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = `${emp.name} - ${emp.department}`;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error('加载员工失败:', err);
+            }
+        }
+
+        // 提交预约表单
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                visitorName: document.getElementById('visitorName').value,
+                visitorPhone: document.getElementById('visitorPhone').value,
+                visitorCompany: document.getElementById('visitorCompany').value,
+                employeeId: document.getElementById('employeeId').value,
+                visitDate: document.getElementById('visitDate').value,
+                visitTime: document.getElementById('visitTime').value,
+                purpose: document.getElementById('purpose').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (result.success) {
+                    // 显示二维码
+                    document.getElementById('qrImage').src = `${API_BASE}/qrcode/${result.data.qrCode}`;
+                    document.getElementById('qrModal').classList.add('active');
+                    
+                    // 重置表单
+                    e.target.reset();
+                    setDefaultDate();
+                }
+            } catch (err) {
+                alert('预约失败: ' + err.message);
+            }
+        });
+
+        // 关闭二维码弹窗
+        function closeQrModal() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+
+        // 加载预约记录
+        async function loadAppointments() {
+            const status = document.getElementById('filterStatus').value;
+            let url = `${API_BASE}/appointments`;
+            if (status) url += `?status=${status}`;
+            
+            try {
+                const res = await fetch(url);
+                const { data } = await res.json();
+                const listEl = document.getElementById('appointmentList');
+                
+                if (data.length === 0) {
+                    listEl.innerHTML = '<p style="text-align:center;color:#999;">暂无预约记录</p>';
+                    return;
+                }
+                
+                listEl.innerHTML = data.map(item => `
+                    <div class="appointment-item">
+                        <div class="appointment-info">
+                            <h4>${item.visitor_name} - ${item.visitor_company || '个人'}</h4>
+                            <p>📅 ${item.visit_date} ${item.visit_time || ''}</p>
+                            <p>👤 被访人: ${item.employee_name} (${item.employee_department})</p>
+                            <p>📝 ${item.purpose || '无事由'}</p>
+                        </div>
+                        <span class="status-badge status-${item.status}">
+                            ${item.status === 'pending' ? '待签到' : 
+                              item.status === 'checked_in' ? '已签到' : '已签出'}
+                        </span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('加载记录失败:', err);
+            }
+        }
+
+        // 查询预约（签到用）
+        async function searchAppointment() {
+            const qrCode = document.getElementById('qrInput').value.trim();
+            if (!qrCode) {
+                alert('请输入二维码');
+                return;
+            }
+            
+            try {
+                const res = await fetch(`${API_BASE}/appointments/qr/${qrCode}`);
+                if (!res.ok) {
+                    alert('预约不存在');
+                    return;
+                }
+                const { data } = await res.json();
+                showScanResult(data);
+            } catch (err) {
+                alert('查询失败: ' + err.message);
+            }
+        }
+
+        // 显示查询结果
+        function showScanResult(data) {
+            const resultEl = document.getElementById('scanResult');
+            resultEl.classList.remove('hidden');
+            
+            let actionBtn = '';
+            if (data.status === 'pending') {
+                actionBtn = `<button class="btn btn-success" onclick="doCheckin(${data.id})">确认签到</button>`;
+            } else if (data.status === 'checked_in') {
+                actionBtn = `<button class="btn btn-warning" onclick="doCheckout(${data.id})">确认签出</button>`;
+            }
+            
+            resultEl.innerHTML = `
+                <h4 style="margin-bottom: 15px;">访客信息</h4>
+                <p><strong>姓名:</strong> ${data.visitor_name}</p>
+                <p><strong>电话:</strong> ${data.visitor_phone}</p>
+                <p><strong>单位:</strong> ${data.visitor_company || '个人'}</p>
+                <p><strong>被访人:</strong> ${data.employee_name}</p>
+                <p><strong>来访时间:</strong> ${data.visit_date} ${data.visit_time || ''}</p>
+                <p><strong>状态:</strong> 
+                    <span class="status-badge status-${data.status}">
+                        ${data.status === 'pending' ? '待签到' : 
+                          data.status === 'checked_in' ? '已签到' : '已签出'}
+                    </span>
+                </p>
+                <div style="margin-top: 20px;">
+                    ${actionBtn}
+                </div>
+            `;
+        }
+
+        // 签到
+        async function doCheckin(id) {
+            try {
+                const res = await fetch(`${API_BASE}/appointments/${id}/checkin`, {
+                    method: 'POST'
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert('签到成功！');
+                    document.getElementById('qrInput').value = '';
+                    document.getElementById('scanResult').classList.add('hidden');
+                }
+            } catch (err) {
+                alert('签到失败: ' + err.message);
+            }
+        }
+
+        // 签出
+        async function doCheckout(id) {
+            try {
+                const res = await fetch(`${API_BASE}/appointments/${id}/checkout`, {
+                    method: 'POST'
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert('签出成功！');
+                    document.getElementById('qrInput').value = '';
+                    document.getElementById('scanResult').classList.add('hidden');
+                }
+            } catch (err) {
+                alert('签出失败: ' + err.message);
+            }
+        }
+
+        // 回车搜索
+        document.getElementById('qrInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchAppointment();
+        });
+    </script>
+</body>
+</html>
